@@ -1,0 +1,37 @@
+<mat-toolbar color="primary">
+  <span>Task Manager</span>
+  <span class="spacer"></span>
+  <span *ngIf="(completedCount$ | async) as count">{{ count }} completed</span>
+</mat-toolbar>
+
+<div class="content">
+  <button mat-raised-button color="accent" (click)="openAddDialog()">+ Add Task</button>
+
+  <mat-progress-bar *ngIf="loading$ | async" mode="indeterminate"></mat-progress-bar>
+
+  <table mat-table [dataSource]="(tasks$ | async) || []" class="mat-elevation-z2">
+    <ng-container matColumnDef="done">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let task">
+        <mat-checkbox [checked]="task.done" (change)="toggle(task.id)"></mat-checkbox>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef>Title</th>
+      <td mat-cell *matCellDef="let task" [class.done]="task.done">{{ task.title }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let task">
+        <button mat-icon-button color="warn" (click)="remove(task.id)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+</div>
